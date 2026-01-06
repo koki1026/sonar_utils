@@ -113,6 +113,7 @@ def main():
                 'id': index + 1,
                 'y_start': start_idx,
                 'y_stop': stop_idx,
+                'width': stop_idx - start_idx,
                 'side': side
             })
             
@@ -120,13 +121,13 @@ def main():
             print(f"Error processing row {index}: {row} - {e}")
             continue
 
-    # 5. Generate and save y1_list.csv
+    # 5. Generate and save y1_list.csv (and y1_list_width.csv)
     if not y1_data:
         print("No valid data generated.")
         return
         
     y1_df = pd.DataFrame(y1_data)
-    output_path = os.path.join(folder_path, 'y1_list.csv')
+    output_path = os.path.join(folder_path, 'y1_list_width.csv')
     
     y1_df.to_csv(output_path, index=False)
     print(f"Successfully created {output_path}")

@@ -5,16 +5,32 @@ from pathlib import Path
 from PIL import Image
 import itertools
 
-# Paths
-INPUT_DIR = Path("gidai3-3/data/pasted_images")
-OUTPUT_DIR = Path("gidai3-3/data/visualized_dataset")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+import argparse
+
+# Paths - defaults
+DEFAULT_INPUT_DIR = Path("gidai3-3/data/pasted_images")
+DEFAULT_OUTPUT_DIR = Path("gidai3-3/data/visualized_dataset")
 
 def main():
-    # Find all png files
-    png_files = sorted(list(INPUT_DIR.glob("*_pasted.png")))
+    parser = argparse.ArgumentParser(description="Visualize sonar data with pose information.")
+    parser.add_argument("--input_dir", type=str, default=str(DEFAULT_INPUT_DIR), help="Directory containing pasted images")
+    parser.add_argument("--output_dir", type=str, default=None, help="Directory to save visualized images")
+    args = parser.parse_args()
+
+    input_dir = Path(args.input_dir)
+    if args.output_dir:
+        output_dir = Path(args.output_dir)
+    else:
+        # Default to a sibling directory 'visualized_dataset' if not specified
+        output_dir = input_dir.parent / "visualized_dataset"
     
-    print(f"Found {len(png_files)} images to process.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Find all png files
+    png_files = sorted(list(input_dir.glob("*_pasted.png")))
+    
+    print(f"Found {len(png_files)} images to process in {input_dir}.")
+    print(f"Outputting to {output_dir}")
     
     # 1. First pass: Calculate global min/max for each metric
     global_stats = {
@@ -123,7 +139,7 @@ def main():
             
             # Save
             out_filename = png_path.name.replace(".png", "_visualized.png")
-            out_path = OUTPUT_DIR / out_filename
+            out_path = output_dir / out_filename
             plt.savefig(out_path)
             plt.close(fig)
             
