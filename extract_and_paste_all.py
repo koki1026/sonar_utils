@@ -10,14 +10,14 @@ import os
 
 DATASETS = [
     # (Folder Name, Timestamp/SL3 Parent Folder, Side)
-    # ("gidai3-1", "2025-12-17_22.12.15", "left"),
-    # ("gidai3-1", "2025-12-17_22.12.15", "right"),
-    ("gidai3-2", "2025-12-17_22.52.22", "left"),
-    ("gidai3-2", "2025-12-17_22.52.22", "right"),
-    ("gidai3-3", "2025-12-17_23.16.46", "left"),
-    ("gidai3-3", "2025-12-17_23.16.46", "right"),
-    ("gidai3-4", "2025-12-17_23.43.25", "left"),
-    ("gidai3-4", "2025-12-17_23.43.25", "right"),
+    # ("gidai3-1", "2025-12-17_22.12.15", "left"),   # Done
+    # ("gidai3-1", "2025-12-17_22.12.15", "right"),  # Done
+    # ("gidai3-2", "2025-12-17_22.52.22", "left"),
+    # ("gidai3-2", "2025-12-17_22.52.22", "right"),
+    # ("gidai3-3", "2025-12-17_23.16.46", "left"),
+    # ("gidai3-3", "2025-12-17_23.16.46", "right"),
+    # ("gidai3-4", "2025-12-17_23.43.25", "left"),
+    ("gidai3-4", "2025-12-17_23.43.25", "right"), # Now processing
 ]
 
 # 共通: Lidar Data Path (Assuming one big file or same structure?)

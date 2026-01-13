@@ -19,22 +19,27 @@ DATASETS_CONFIG = {
     "gidai3-1 (Left)": {
         "timestamp": "2025-12-17_22.12.15",
         "csv_path": Path("/home/koki22/make_data/pool/2025-12-17_22.12.15/y1_list_wight.csv"),
-        "img_dir": Path("/home/koki22/make_data/sonar_utils/gidai3-1/data/pasted_images_left")
+        "img_dir": Path("/home/koki22/make_data/pool/gidai3-1/data/pasted_images_left")
     },
     "gidai3-1 (Right)": {
         "timestamp": "2025-12-17_22.12.15",
         "csv_path": Path("/home/koki22/make_data/pool/2025-12-17_22.12.15/y1_list_wight.csv"),
-        "img_dir": Path("/home/koki22/make_data/sonar_utils/gidai3-1/data/pasted_images_right")
+        "img_dir": Path("/home/koki22/make_data/pool/gidai3-1/data/pasted_images_right")
     },
     "gidai3-2": {
         "timestamp": "2025-12-17_22.52.22",
         "csv_path": Path("/home/koki22/make_data/pool/2025-12-17_22.52.22/y1_list_wight.csv"),
-        "img_dir": Path("/home/koki22/make_data/sonar_utils/gidai3-2/data/pasted_images_all")
+        "img_dir": Path("/home/koki22/make_data/pool/gidai3-2/data/pasted_images_all")
     },
     "gidai3-3": {
         "timestamp": "2025-12-17_23.16.46",
         "csv_path": Path("/home/koki22/make_data/pool/2025-12-17_23.16.46/y1_list_wight.csv"),
-        "img_dir": Path("/home/koki22/make_data/sonar_utils/gidai3-3/data/pasted_images_all")
+        "img_dir": Path("/home/koki22/make_data/pool/gidai3-3/data/pasted_images_all")
+    },
+    "gidai3-4 (Right)": {
+        "timestamp": "2025-12-17_23.43.25",
+        "csv_path": Path("/home/koki22/make_data/pool/2025-12-17_23.43.25/y1_list_wight.csv"),
+        "img_dir": Path("/home/koki22/make_data/pool/gidai3-4/data/pasted_images_right")
     }
 }
 

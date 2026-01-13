@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    console.log("App.js v2 loaded - Auto-row generation enabled");
     const datasetSelect = document.getElementById('datasetSelect');
     const imageSelect = document.getElementById('imageSelect');
     const refreshBtn = document.getElementById('refreshBtn');
@@ -66,7 +67,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`/api/csv?dataset=${ds}`);
             if (!res.ok) throw new Error("Failed to load CSV");
             csvData = await res.json();
+            if (!Array.isArray(csvData)) {
+                console.error("CSV Data is not an array:", csvData);
+                csvData = [];
+                throw new Error("Invalid CSV data format received");
+            }
             buildEditOrder();
+            currentEditIndex = 0;
             renderTable();
             csvStatus.textContent = "CSV Loaded";
         } catch (e) {
@@ -101,61 +108,31 @@ document.addEventListener('DOMContentLoaded', () => {
             editOrder.push({ rowIdx: idx, field: 'y_start' });
             editOrder.push({ rowIdx: idx, field: 'y_stop' });
         });
-        currentEditIndex = 0;
+        // Do not reset currentEditIndex here
     }
 
-    function renderTable() {
-        csvTableBody.innerHTML = '';
-        csvData.forEach((row, idx) => {
-            const tr = document.createElement('tr');
+    function addNewRow() {
+        let newId = 1;
+        let newSide = 'right';
 
-            // ID
-            const tdId = document.createElement('td');
-            tdId.textContent = row.id;
-            tr.appendChild(tdId);
-
-            // Start
-            const tdStart = document.createElement('td');
-            tdStart.textContent = row.y_start !== null ? row.y_start : '';
-            if (isCurrentEdit(idx, 'y_start')) {
-                tdStart.classList.add('active-cell');
-                tr.classList.add('active-row');
-                tdStart.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-            tdStart.onclick = () => setEditIndex(idx, 'y_start');
-            tr.appendChild(tdStart);
-
-            // Stop
-            const tdStop = document.createElement('td');
-            tdStop.textContent = row.y_stop !== null ? row.y_stop : '';
-            if (isCurrentEdit(idx, 'y_stop')) {
-                tdStop.classList.add('active-cell');
-                if (!tr.classList.contains('active-row')) tr.classList.add('active-row');
-            }
-            tdStop.onclick = () => setEditIndex(idx, 'y_stop');
-            tr.appendChild(tdStop);
-
-            // Side
-            const tdSide = document.createElement('td');
-            tdSide.textContent = row.side;
-            tr.appendChild(tdSide);
-
-            csvTableBody.appendChild(tr);
-        });
-    }
-
-    function isCurrentEdit(rowIdx, field) {
-        if (currentEditIndex < 0 || currentEditIndex >= editOrder.length) return false;
-        const target = editOrder[currentEditIndex];
-        return target.rowIdx === rowIdx && target.field === field;
-    }
-
-    function setEditIndex(rowIdx, field) {
-        const found = editOrder.findIndex(x => x.rowIdx === rowIdx && x.field === field);
-        if (found !== -1) {
-            currentEditIndex = found;
-            renderTable();
+        if (csvData.length > 0) {
+            const lastRow = csvData[csvData.length - 1];
+            newId = parseInt(lastRow.id) + 1;
+            newSide = lastRow.side;
         }
+
+        csvData.push({
+            id: newId,
+            side: newSide,
+            y_start: 0,
+            y_stop: 0
+        });
+
+        const oldLength = editOrder.length;
+        buildEditOrder();
+        // Point to the first field of the new row (y_start)
+        // Which is at the index that used to be 'length' (0-indexed append)
+        currentEditIndex = oldLength;
     }
 
     function handleValueUpdate(scanValue) {
@@ -166,6 +143,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (currentEditIndex < editOrder.length - 1) {
             currentEditIndex++;
+        } else {
+            // End of list, auto-add row
+            addNewRow();
         }
 
         saveCSV();
@@ -176,6 +156,75 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentEditIndex > 0) {
             currentEditIndex--;
             renderTable();
+        }
+    }
+
+    function renderTable() {
+        csvTableBody.innerHTML = '';
+        csvData.forEach((row, rowIndex) => {
+            const tr = document.createElement('tr');
+
+            // Determine if this is the active row based on currentEditIndex
+            let isActiveRow = false;
+            let activeField = null;
+
+            if (currentEditIndex >= 0 && currentEditIndex < editOrder.length) {
+                const target = editOrder[currentEditIndex];
+                if (target.rowIdx === rowIndex) {
+                    isActiveRow = true;
+                    activeField = target.field;
+                    tr.classList.add('active-row');
+                }
+            }
+
+            // ID
+            const tdId = document.createElement('td');
+            tdId.textContent = row.id;
+            tr.appendChild(tdId);
+
+            // y_start
+            const tdStart = document.createElement('td');
+            tdStart.textContent = row.y_start;
+            if (isActiveRow && activeField === 'y_start') {
+                tdStart.classList.add('active-cell');
+            }
+            tdStart.onclick = () => {
+                // Find index for this cell
+                const idx = editOrder.findIndex(item => item.rowIdx === rowIndex && item.field === 'y_start');
+                if (idx !== -1) {
+                    currentEditIndex = idx;
+                    renderTable();
+                }
+            };
+            tr.appendChild(tdStart);
+
+            // y_stop
+            const tdStop = document.createElement('td');
+            tdStop.textContent = row.y_stop;
+            if (isActiveRow && activeField === 'y_stop') {
+                tdStop.classList.add('active-cell');
+            }
+            tdStop.onclick = () => {
+                const idx = editOrder.findIndex(item => item.rowIdx === rowIndex && item.field === 'y_stop');
+                if (idx !== -1) {
+                    currentEditIndex = idx;
+                    renderTable();
+                }
+            };
+            tr.appendChild(tdStop);
+
+            // side
+            const tdSide = document.createElement('td');
+            tdSide.textContent = row.side;
+            tr.appendChild(tdSide);
+
+            csvTableBody.appendChild(tr);
+        });
+
+        // Scroll active row into view
+        const activeEl = csvTableBody.querySelector('.active-row');
+        if (activeEl) {
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     }
 
@@ -226,6 +275,15 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshBtn.addEventListener('click', () => {
         loadAllData();
     });
+
+    const addRowBtn = document.getElementById('addRowBtn');
+    if (addRowBtn) {
+        addRowBtn.addEventListener('click', () => {
+            addNewRow();
+            saveCSV();
+            renderTable();
+        });
+    }
 
     // Interactive Logic
     function getMousePos(evt) {
